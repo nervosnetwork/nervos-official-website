@@ -1,0 +1,18 @@
+.embed {
+  max-width: 100%;
+
+  /* stylelint-disable-next-line selector-class-pattern -- Library class name. */
+  :global(.react-tweet-theme) {
+    /* stylelint-disable-next-line custom-property-pattern -- Library customization property. */
+    --tweet-container-margin: 0;
+
+    min-width: 0;
+  }
+
+  /* Let the SDK actions fit narrow article columns without clipping links. */
+  /* stylelint-disable-next-line selector-class-pattern -- Library class name. */
+  :global(.react-tweet-theme) div:has(> button[aria-label='Copy link']) {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+}

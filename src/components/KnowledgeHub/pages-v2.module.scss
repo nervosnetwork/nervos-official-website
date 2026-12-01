@@ -37,83 +37,85 @@
 }
 
 .page .articleMarkdown,
-.page .articleMarkdown :is(p, ul, ol, li, blockquote, table, th, td, caption, figcaption, dl, dt, dd) {
+.page
+  .articleMarkdown
+  :is(p, ul, ol, li, blockquote, table, th, td, caption, figcaption, dl, dt, dd):not(:where([data-tweet-card] *)) {
   font-weight: 400;
   font-size: 16px;
   font-family: Inter, sans-serif;
   line-height: 1.6;
 }
 
-.page .articleMarkdown :is(h1, h2, h3, h4, h5, h6) {
+.page .articleMarkdown :is(h1, h2, h3, h4, h5, h6):not(:where([data-tweet-card] *)) {
   font-family: var(--fontArticulatCF), sans-serif;
 }
 
-.page .articleMarkdown :is(pre, code, kbd, samp) {
+.page .articleMarkdown :is(pre, code, kbd, samp):not(:where([data-tweet-card] *)) {
   font-family: ui-monospace, SFMono-Regular, Consolas, 'Liberation Mono', monospace;
 }
 
-.page .articleMarkdown h1 {
+.page .articleMarkdown h1:not(:where([data-tweet-card] *)) {
   @include tokens.type(h1);
 }
 
-.page .articleMarkdown h2 {
+.page .articleMarkdown h2:not(:where([data-tweet-card] *)) {
   @include tokens.type(h2);
 }
 
-.page .articleMarkdown h3 {
+.page .articleMarkdown h3:not(:where([data-tweet-card] *)) {
   @include tokens.type(h3);
 }
 
-.page .articleMarkdown h4 {
+.page .articleMarkdown h4:not(:where([data-tweet-card] *)) {
   @include tokens.type(h4);
 }
 
-.page .articleMarkdown :is(h5, h6) {
+.page .articleMarkdown :is(h5, h6):not(:where([data-tweet-card] *)) {
   @include tokens.type(h5);
 }
 
-.articleMarkdown img {
+.articleMarkdown img:not(:where([data-tweet-card] *)) {
   max-width: 100%;
   height: auto;
 }
 
-.articleMarkdown :is(ul, ol) {
+.articleMarkdown :is(ul, ol):not(:where([data-tweet-card] *)) {
   padding-left: 24px;
 }
 
-.articleMarkdown ul {
+.articleMarkdown ul:not(:where([data-tweet-card] *)) {
   list-style: disc;
 }
 
-.articleMarkdown ol {
+.articleMarkdown ol:not(:where([data-tweet-card] *)) {
   list-style: decimal;
 }
 
-.articleMarkdown li + li {
+.articleMarkdown li + li:not(:where([data-tweet-card] *)) {
   margin-top: 8px;
 }
 
-.articleMarkdown a {
+.articleMarkdown a:not(:where([data-tweet-card] *)) {
   color: var(--kbBrand);
   text-decoration: underline;
 }
 
-.articleMarkdown :is(pre, table) {
+.articleMarkdown :is(pre, table):not(:where([data-tweet-card] *)) {
   max-width: 100%;
   overflow-x: auto;
 }
 
-.articleMarkdown table {
+.articleMarkdown table:not(:where([data-tweet-card] *)) {
   display: block;
   border-collapse: collapse;
 }
 
-.articleMarkdown :is(th, td) {
+.articleMarkdown :is(th, td):not(:where([data-tweet-card] *)) {
   padding: 8px;
   border: 1px solid var(--kbDivider);
 }
 
-.articleMarkdown blockquote {
+.articleMarkdown blockquote:not(:where([data-tweet-card] *)) {
   padding-left: 24px;
   border-left: 1px solid var(--kbDivider);
 }
@@ -1160,11 +1162,11 @@
 }
 
 @media (width <= #{screens.$mobileMax}) {
-  .page .articleMarkdown h1 {
+  .page .articleMarkdown h1:not(:where([data-tweet-card] *)) {
     font-size: 32px;
   }
 
-  .page .articleMarkdown h2 {
+  .page .articleMarkdown h2:not(:where([data-tweet-card] *)) {
     font-size: 28px;
   }
 }

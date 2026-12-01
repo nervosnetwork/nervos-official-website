@@ -2,9 +2,9 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Nervos Knowledge Base API",
-    "version": "1.0.0",
+    "version": "1.1.0",
     "summary": "Read-only search and Markdown retrieval for the Nervos Knowledge Base.",
-    "description": "Public, read-only access to the educational articles published at https://www.nervos.org/knowledge-base. Search the articles, then fetch any result as Markdown. No authentication, API key or account is needed. Nothing here writes data, and the API offers no prices, balances or on-chain data. For developer tooling and node RPC references use https://docs.nervos.org/.",
+    "description": "Public, read-only access to the educational articles published at https://www.nervos.org/knowledge-base. Search the articles, then fetch any result as Markdown. No authentication, API key or account is needed. Nothing here writes data, and the API offers no prices, balances or on-chain data. For developer tooling and node RPC references use https://docs.nervos.org/. Versioning: version 1 of the JSON endpoints lives under `/api/v1/`, and every JSON response carries an `API-Version` header. Changes that could break a client, such as removing or renaming a field, ship under a new path (`/api/v2/`); version 1 only gains new optional fields. Before a version is removed, its responses carry a `Deprecation` header (RFC 9745) and a `Sunset` header (RFC 8594) with the removal date, at least six months in advance, and this description lists the date. No version is deprecated today. The original unversioned paths `/api/kb-search` and `/api/kb/release` remain aliases of version 1. Errors: every JSON endpoint reports errors as `application/problem+json` (RFC 9457), described by the `Problem` schema, and any unknown path under `/api/` returns a `not_found` problem.",
     "contact": {
       "name": "Nervos Network",
       "url": "https://www.nervos.org/contact"
@@ -28,12 +28,12 @@
     }
   ],
   "paths": {
-    "/api/kb-search": {
+    "/api/v1/kb-search": {
       "get": {
         "operationId": "searchKnowledgeBase",
         "tags": ["Knowledge Base"],
         "summary": "Search Knowledge Base articles",
-        "description": "Full-text search over the published Knowledge Base articles in one language. Every search term must appear in an article's title, subtitle, topic names, tags or body. Returns the five best matches, most relevant first, as article summaries without body text. The `X-Total-Count` header gives the number of all matches. To read a result, request its `canonicalPath` with `Accept: text/markdown` (see `getKnowledgeBaseArticle`).",
+        "description": "Full-text search over the published Knowledge Base articles in one language. Every search term must appear in an article's title, subtitle, topic names, tags or body. Returns the five best matches, most relevant first, as article summaries without body text. The `X-Total-Count` header gives the number of all matches. To read a result, request its `canonicalPath` with `Accept: text/markdown` (see `getKnowledgeBaseArticle`). Also available at the unversioned alias `/api/kb-search`.",
         "parameters": [
           {
             "name": "q",
@@ -75,6 +75,9 @@
                   "type": "string",
                   "examples": ["public, max-age=60"]
                 }
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/APIVersion"
               }
             },
             "content": {
@@ -90,7 +93,104 @@
             }
           },
           "405": {
-            "description": "A method other than GET was used. The response has no body."
+            "description": "A method other than GET was used. The body is a `method_not_allowed` problem.",
+            "headers": {
+              "Allow": {
+                "description": "Methods this endpoint accepts.",
+                "schema": {
+                  "type": "string",
+                  "examples": ["GET"]
+                }
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/APIVersion"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The search catalog could not be read. The body is an `unavailable` problem; try again later.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/APIVersion"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/kb/release": {
+      "get": {
+        "operationId": "getKnowledgeBaseRelease",
+        "tags": ["Knowledge Base"],
+        "summary": "Get the published Knowledge Base release",
+        "description": "Returns which commits of the website and of the article repository are live, so a client can tell whether the articles changed since it last read them. Responses are never cached. Also available at the unversioned alias `/api/kb/release`. HEAD returns the same status without a body.",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "The live release. Compare `articleSHA` with an earlier value to detect new or changed articles.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/APIVersion"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KBRelease"
+                }
+              }
+            }
+          },
+          "405": {
+            "description": "A method other than GET or HEAD was used. The body is a `method_not_allowed` problem.",
+            "headers": {
+              "Allow": {
+                "description": "Methods this endpoint accepts.",
+                "schema": {
+                  "type": "string",
+                  "examples": ["GET, HEAD"]
+                }
+              },
+              "API-Version": {
+                "$ref": "#/components/headers/APIVersion"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The release record could not be read. The body is an `unavailable` problem; try again later.",
+            "headers": {
+              "API-Version": {
+                "$ref": "#/components/headers/APIVersion"
+              }
+            },
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
           }
         }
       }
@@ -367,6 +467,100 @@
             "type": "boolean",
             "description": "True when the article is left out of the site's recommendation lists."
           }
+        }
+      },
+      "KBRelease": {
+        "type": "object",
+        "description": "Build provenance of the live Knowledge Base. It contains no credentials or private configuration.",
+        "required": [
+          "schemaVersion",
+          "websiteSHA",
+          "articleSHA",
+          "articleRepository",
+          "articleBaselineSHA",
+          "contentSource",
+          "workingTree"
+        ],
+        "properties": {
+          "schemaVersion": {
+            "type": "integer",
+            "enum": [1],
+            "description": "Version of this record's format."
+          },
+          "websiteSHA": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "description": "Git commit of the website that is live."
+          },
+          "articleSHA": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "description": "Git commit of the article repository whose articles are live."
+          },
+          "articleRepository": {
+            "type": "string",
+            "enum": ["https://github.com/NervosEducationHub/EducationHubArticles.git"],
+            "description": "Public Git repository the articles are published from."
+          },
+          "articleBaselineSHA": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{40}$",
+            "description": "Article commit the website was last reviewed against."
+          },
+          "contentSource": {
+            "type": "string",
+            "enum": ["pin", "main", "sha"],
+            "description": "How the article commit was chosen for this build: a pinned commit, the latest main branch, or an explicit commit."
+          },
+          "workingTree": {
+            "type": "boolean",
+            "description": "True when the build included uncommitted article changes."
+          }
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "description": "An error in the RFC 9457 Problem Details format. `type` is always `about:blank`, so `title` is the HTTP status phrase. Use `code` to handle the error in a program and `hint` to decide what to do next.",
+        "required": ["type", "title", "status", "code", "detail", "hint"],
+        "properties": {
+          "type": {
+            "type": "string",
+            "const": "about:blank",
+            "description": "Problem type URI. Always `about:blank`: the status code says what went wrong."
+          },
+          "title": {
+            "type": "string",
+            "description": "HTTP status phrase, for example `Not Found`.",
+            "examples": ["Method Not Allowed"]
+          },
+          "status": {
+            "type": "integer",
+            "minimum": 400,
+            "maximum": 599,
+            "description": "HTTP status code, repeated from the response."
+          },
+          "code": {
+            "type": "string",
+            "enum": ["method_not_allowed", "not_found", "unavailable"],
+            "description": "Stable machine-readable error code. New codes may be added in version 1."
+          },
+          "detail": {
+            "type": "string",
+            "description": "Human-readable explanation of this occurrence of the error."
+          },
+          "hint": {
+            "type": "string",
+            "description": "What to do to resolve the error, for example which method or endpoint to use instead."
+          }
+        }
+      }
+    },
+    "headers": {
+      "APIVersion": {
+        "description": "Major version of the API that produced the response. Currently `1`.",
+        "schema": {
+          "type": "string",
+          "enum": ["1"]
         }
       }
     }

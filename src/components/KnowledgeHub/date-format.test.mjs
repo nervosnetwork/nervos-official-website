@@ -84,6 +84,9 @@ function renderDates() {
   })
   const { ContentArticle } = load('./ContentArticle.tsx', {
     'next/image': { default: 'Image' },
+    './ArticleTweet': {
+      ArticleTweetBlockquote: ({ children }) => require('react').createElement('blockquote', null, children),
+    },
     'react-markdown': { default: 'ReactMarkdown' },
     'remark-gfm': { default: null },
     'rehype-raw': { default: null },

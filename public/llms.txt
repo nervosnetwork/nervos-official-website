@@ -39,7 +39,7 @@ Most Knowledge Base articles are also available in Chinese at /zh/knowledge-base
 
 ## API
 
-- [OpenAPI description](https://www.nervos.org/openapi.json): The read-only Knowledge Base API. Search articles with GET /api/kb-search?q=..., then read any article as Markdown by requesting its URL with the header Accept: text/markdown. No key is needed.
+- [OpenAPI description](https://www.nervos.org/openapi.json): The read-only Knowledge Base API. Search articles with GET /api/v1/kb-search?q=..., then read any article as Markdown by requesting its URL with the header Accept: text/markdown. No key is needed. Errors from the JSON API endpoints use RFC 9457 problem details. Article Markdown requests retain Markdown error responses.
 - [API catalog](https://www.nervos.org/.well-known/api-catalog): RFC 9727 catalog that points to the OpenAPI description.
 
 ## Topics

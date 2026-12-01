@@ -1,11 +1,14 @@
 // twitter widget
-.react-tweet-theme {
-  margin-left: auto !important;
+/* stylelint-disable-next-line selector-class-pattern -- Library class name. */
+.react-tweet-theme:not(:where([data-tweet-card] *)) {
   margin-right: auto !important;
+  margin-left: auto !important;
+
   a {
-    text-decoration: none !important;
     color: #000 !important;
+    text-decoration: none !important;
   }
+
   article {
     margin-bottom: 0 !important;
     border: none !important;

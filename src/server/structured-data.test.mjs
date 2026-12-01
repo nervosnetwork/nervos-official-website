@@ -79,6 +79,9 @@ const { ContentArticle } = load('src/components/KnowledgeHub/ContentArticle.tsx'
   'next/image': ({ unoptimized: _unoptimized, ...props }) => element('img', props),
   'next/link': 'a',
   'next/router': { useRouter: () => ({}) },
+  './ArticleTweet': {
+    ArticleTweetBlockquote: ({ children }) => require('react').createElement('blockquote', null, children),
+  },
   'react-markdown': ReactMarkdown,
   'remark-gfm': remarkGfm,
   'rehype-raw': rehypeRaw,

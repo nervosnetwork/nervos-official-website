@@ -62,6 +62,9 @@ function loadArticle(source, socialActions = false, realImages = false) {
       : { default: ({ unoptimized: _unoptimized, ...props }) => element('img', props) },
     'next/link': { default: 'a' },
     'next/router': { useRouter: () => ({}) },
+    './ArticleTweet': {
+      ArticleTweetBlockquote: ({ children }) => require('react').createElement('blockquote', null, children),
+    },
     'react-markdown': { default: ReactMarkdown },
     'remark-gfm': { default: remarkGfm },
     'rehype-raw': { default: rehypeRaw },

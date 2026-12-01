@@ -7,6 +7,14 @@ import ts from 'typescript'
 const compiled = ts.transpileModule(fs.readFileSync('src/pages/api/kb/release.page.ts', 'utf8'), {
   compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS, esModuleInterop: true },
 }).outputText
+const problems = { exports: {} }
+new Function(
+  'module',
+  'exports',
+  ts.transpileModule(fs.readFileSync('src/server/api-problem.ts', 'utf8'), {
+    compilerOptions: { target: ts.ScriptTarget.ES2022, module: ts.ModuleKind.CommonJS },
+  }).outputText,
+)(problems, problems.exports)
 const valid = {
   schemaVersion: 1,
   websiteSHA: 'a'.repeat(40),
@@ -20,6 +28,7 @@ async function invoke({ method = 'GET', record = valid, unavailable = false } = 
   const loaded = { exports: {} }
   const require = name => {
     if (name === 'node:path') return path
+    if (name === '../../../server/api-problem') return problems.exports
     if (name === 'node:fs/promises')
       return {
         readFile: async () => {
@@ -42,8 +51,9 @@ async function invoke({ method = 'GET', record = valid, unavailable = false } = 
     json(value) {
       this.body = value
     },
-    end() {
+    end(body) {
       this.ended = true
+      if (body !== undefined) this.body = JSON.parse(body)
     },
   }
   await loaded.exports.default({ method }, response)
@@ -75,7 +85,15 @@ test('missing or malformed release files fail closed without exposing private er
   ]) {
     const response = await invoke(options)
     assert.equal(response.code, 503)
-    assert.deepEqual(response.body, { error: 'Release provenance is unavailable' })
+    assert.equal(response.headers['Content-Type'], 'application/problem+json; charset=utf-8')
+    assert.deepEqual(response.body, {
+      type: 'about:blank',
+      title: 'Service Unavailable',
+      status: 503,
+      code: 'unavailable',
+      detail: 'Release provenance is unavailable.',
+      hint: 'Try again later. Knowledge Base search and articles are not affected.',
+    })
   }
 })
 
@@ -83,4 +101,6 @@ test('only GET and HEAD are supported', async () => {
   const response = await invoke({ method: 'POST' })
   assert.equal(response.code, 405)
   assert.equal(response.headers.Allow, 'GET, HEAD')
+  assert.equal(response.headers['Content-Type'], 'application/problem+json; charset=utf-8')
+  assert.deepEqual([response.body.status, response.body.code], [405, 'method_not_allowed'])
 })

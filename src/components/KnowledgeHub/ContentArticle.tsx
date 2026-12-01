@@ -18,6 +18,7 @@ import { trackKBEvent } from './analytics'
 import { kbHubPath } from '../../utils/kb-hubs'
 import type { KBImageDimensions } from '../../server/kb-images'
 import { ArticleContentLink } from './ArticleLanguageLink'
+import { ArticleTweetBlockquote } from './ArticleTweet'
 import { readingProgress } from './reading-progress'
 import {
   ARTICLE_DISCOVER_DESKTOP_QUERY,
@@ -449,6 +450,7 @@ export function ContentArticle({
                       ...defaultSchema,
                       attributes: {
                         ...defaultSchema.attributes,
+                        blockquote: [...(defaultSchema.attributes?.blockquote ?? []), ['className', 'twitter-tweet']],
                         h2: [
                           ['id', /^section-\d+$/, 'footnote-label'],
                           ['className', 'sr-only'],
@@ -458,6 +460,7 @@ export function ContentArticle({
                   ],
                 ]}
                 components={{
+                  blockquote: ArticleTweetBlockquote,
                   // Keep one page H1; body headings use the site's standard heading scale.
                   h1: ({ children, id }) => <h2 id={id}>{children}</h2>,
                   img: ({ src, alt }) =>

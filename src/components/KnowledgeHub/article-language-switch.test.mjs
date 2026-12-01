@@ -267,6 +267,9 @@ function pageUI() {
   const { ContentArticle } = load('./ContentArticle.tsx', {
     ...common,
     'next/image': { default: 'img' },
+    './ArticleTweet': {
+      ArticleTweetBlockquote: ({ children }) => require('react').createElement('blockquote', null, children),
+    },
     'react-markdown': { default: ({ children, className }) => element('div', { className }, children) },
     'remark-gfm': {},
     'rehype-raw': {},

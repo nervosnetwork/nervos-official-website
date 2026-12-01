@@ -1,7 +1,7 @@
 {
   "linkset": [
     {
-      "anchor": "https://www.nervos.org/api/kb-search",
+      "anchor": "https://www.nervos.org/api/v1/kb-search",
       "service-desc": [
         {
           "href": "https://www.nervos.org/openapi.json",

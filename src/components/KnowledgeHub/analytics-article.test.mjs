@@ -27,6 +27,9 @@ function renderArticle({ eligible = false, variant = 'A', preview = false } = {}
     'next/image': { default: 'img' },
     'next/link': { default: 'a' },
     'next/router': { useRouter: () => ({ push: () => Promise.resolve(true) }) },
+    './ArticleTweet': {
+      ArticleTweetBlockquote: ({ children }) => require('react').createElement('blockquote', null, children),
+    },
     'react-markdown': { default: 'markdown' },
     'remark-gfm': {},
     'rehype-raw': {},

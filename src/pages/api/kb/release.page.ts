@@ -1,6 +1,9 @@
 import type { NextApiRequest, NextApiResponse } from 'next'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
+import { API_VERSION, methodNotAllowed, sendProblem, unavailable } from '../../../server/api-problem'
+
+export const config = { api: { bodyParser: false } }
 
 type KBRelease = {
   schemaVersion: 1
@@ -30,15 +33,16 @@ function isRelease(value: unknown): value is KBRelease {
   )
 }
 
+// Also served as /api/v1/kb/release, the versioned path in openapi.json.
 /** Public build provenance only: no credentials or private configuration. */
 export default async function handler(request: NextApiRequest, response: NextApiResponse) {
   response.setHeader('Cache-Control', 'no-store, max-age=0')
   response.setHeader('CDN-Cache-Control', 'no-store')
   response.setHeader('Vercel-CDN-Cache-Control', 'no-store')
   response.setHeader('Content-Type', 'application/json; charset=utf-8')
+  response.setHeader('API-Version', API_VERSION)
   if (request.method !== 'GET' && request.method !== 'HEAD') {
-    response.setHeader('Allow', 'GET, HEAD')
-    response.status(405).json({ error: 'Method not allowed' })
+    sendProblem(response, request.method, methodNotAllowed(['GET', 'HEAD']), ['GET', 'HEAD'])
     return
   }
   try {
@@ -61,7 +65,6 @@ export default async function handler(request: NextApiRequest, response: NextApi
       workingTree: record.workingTree,
     })
   } catch {
-    if (request.method === 'HEAD') response.status(503).end()
-    else response.status(503).json({ error: 'Release provenance is unavailable' })
+    sendProblem(response, request.method, unavailable)
   }
 }

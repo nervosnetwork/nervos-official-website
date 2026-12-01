@@ -362,6 +362,9 @@ function loadArticle(capture) {
     'next/image': ({ unoptimized: _unoptimized, ...props }) => element('img', props),
     'next/link': 'a',
     'next/router': { useRouter: () => ({}) },
+    './ArticleTweet': {
+      ArticleTweetBlockquote: ({ children }) => require('react').createElement('blockquote', null, children),
+    },
     'react-markdown': ({ children, className }) => element('div', { className }, children),
     'remark-gfm': () => undefined,
     'rehype-raw': () => undefined,

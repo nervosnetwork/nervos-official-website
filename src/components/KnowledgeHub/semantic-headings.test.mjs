@@ -136,6 +136,9 @@ function loadArticle(activeSection = '') {
     'next/image': { default: 'img' },
     'next/link': { default: 'a' },
     'next/router': { useRouter: () => ({}) },
+    './ArticleTweet': {
+      ArticleTweetBlockquote: ({ children }) => require('react').createElement('blockquote', null, children),
+    },
     'react-markdown': { default: ReactMarkdown },
     'remark-gfm': { default: remarkGfm },
     'rehype-raw': { default: rehypeRaw },
@@ -323,28 +326,39 @@ test('semantic headings preserve page layouts and use the standard article headi
   assert.equal(declaration(css('src/pages/journey/index.module.scss'), '.title', 'margin'), '200px 0 17px')
   const article = css('src/components/KnowledgeHub/pages-v2.module.scss')
   for (const [heading, size] of Object.entries({ h1: '40px', h2: '32px', h3: '24px', h4: '20px' })) {
-    const selector = `.page .articleMarkdown ${heading}`
+    const selector = `.page .articleMarkdown ${heading}:not(:where([data-tweet-card] *))`
     assert.equal(declaration(article, selector, 'font-size'), size)
     assert.equal(declaration(article, selector, 'font-size', '(width <= 1023px)'), undefined)
     const mobileSizes = { h1: '32px', h2: '28px' }
     assert.equal(declaration(article, selector, 'font-size', '(width <= 767px)'), mobileSizes[heading])
   }
   const bodySelector =
-    '.page .articleMarkdown, .page .articleMarkdown :is(p, ul, ol, li, blockquote, table, th, td, caption, figcaption, dl, dt, dd)'
+    '.page .articleMarkdown, .page .articleMarkdown :is(p, ul, ol, li, blockquote, table, th, td, caption, figcaption, dl, dt, dd):not(:where([data-tweet-card] *))'
   assert.equal(declaration(article, bodySelector, 'font-family'), 'Inter, sans-serif')
   assert.equal(declaration(article, bodySelector, 'font-size'), '16px')
   assert.equal(declaration(article, bodySelector, 'font-weight'), '400')
   assert.equal(declaration(article, bodySelector, 'line-height'), '1.6')
   assert.equal(declaration(article, bodySelector, 'font-size', '(width <= 767px)'), undefined)
   assert.equal(
-    declaration(article, '.page .articleMarkdown :is(h1, h2, h3, h4, h5, h6)', 'font-family'),
+    declaration(
+      article,
+      '.page .articleMarkdown :is(h1, h2, h3, h4, h5, h6):not(:where([data-tweet-card] *))',
+      'font-family',
+    ),
     'var(--fontArticulatCF), sans-serif',
   )
   assert.match(
-    declaration(article, '.page .articleMarkdown :is(pre, code, kbd, samp)', 'font-family'),
+    declaration(
+      article,
+      '.page .articleMarkdown :is(pre, code, kbd, samp):not(:where([data-tweet-card] *))',
+      'font-family',
+    ),
     /^ui-monospace,/,
   )
-  assert.equal(declaration(article, '.articleMarkdown table', 'font-size', '(width <= 1023px)'), undefined)
+  assert.equal(
+    declaration(article, '.articleMarkdown table:not(:where([data-tweet-card] *))', 'font-size', '(width <= 1023px)'),
+    undefined,
+  )
   const shell = css('src/components/KnowledgeHub/article-v2.module.scss')
   assert.equal(declaration(shell, '.articleBody h1', 'font-size'), '40px')
   assert.equal(declaration(shell, '.articleBody h1', 'font-size', '(width <= 1023px)'), undefined)

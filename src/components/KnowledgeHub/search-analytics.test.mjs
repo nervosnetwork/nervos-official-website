@@ -154,6 +154,7 @@ test('the search API preserves its five-card JSON shape and exposes exact full t
       },
     },
     '../../components/KnowledgeHub/content': { searchArticles: (query, catalog) => (query ? catalog.articles : []) },
+    '../../server/api-problem': evaluate('../../server/api-problem.ts', {}),
   })
   function run(query) {
     const headers = {}
